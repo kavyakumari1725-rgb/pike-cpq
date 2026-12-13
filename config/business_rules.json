@@ -1,0 +1,36 @@
+{
+  "_description": "Configuration and pricing RULES. Changing a limit here changes app behaviour without changing code.",
+
+  "constraints": {
+    "max_swatches_per_book": 60,
+    "min_books": 10,
+    "max_books": 5000,
+    "min_lead_time_days": 5,
+    "heavy_book_swatch_count": 40,
+    "heavy_book_swatch_size_cm": 25
+  },
+
+  "incompatible_combinations": [
+    {
+      "material": "Leather",
+      "binding": "Stitched",
+      "level": "error",
+      "message": "Leather swatches cannot be stitched. Choose Ring or Screw post binding."
+    }
+  ],
+
+  "complexity_bands": [
+    { "max_swatches": 12, "label": "Low", "multiplier": 1.00 },
+    { "max_swatches": 30, "label": "Medium", "multiplier": 1.10 },
+    { "max_swatches": 60, "label": "High", "multiplier": 1.20 }
+  ],
+
+  "extra_complexity_per_additional_material": 0.05,
+
+  "rush": {
+    "days_threshold": 14,
+    "fee_percent": 20
+  },
+
+  "margin_percent": 30
+}

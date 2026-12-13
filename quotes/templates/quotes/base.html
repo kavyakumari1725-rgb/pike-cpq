@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pike CPQ{% endblock %} | Pike Textiles</title>
+  <style>
+    /* Colours used across the app */
+    :root { --ink:#1f2a2e; --muted:#5d6b70; --line:#dfe4e2; --brand:#2f5d50; --brand-soft:#e7f0ec;
+            --bg:#f6f7f5; --err:#a3261f; --err-bg:#fbe9e7; --warn:#8a5a00; --warn-bg:#fff4dc; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+    /* Green top bar */
+    header { background:var(--brand); color:#fff; padding:14px 28px; display:flex; align-items:center; gap:28px; }
+    header .logo { font-weight:700; font-size:18px; }
+    header .logo small { font-weight:400; opacity:.8; margin-left:6px; }
+    header nav a { color:#fff; opacity:.85; text-decoration:none; margin-right:18px; font-size:14px; }
+    header nav a.active, header nav a:hover { opacity:1; text-decoration:underline; }
+    main { max-width:1180px; margin:24px auto; padding:0 20px; }
+    h1 { font-size:22px; margin:0 0 4px; }
+    .sub { color:var(--muted); margin:0 0 20px; font-size:14px; }
+    /* White boxes */
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+    .card h2 { font-size:15px; margin:0 0 12px; color:var(--brand); text-transform:uppercase; letter-spacing:.6px; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; }
+    td.num, th.num { text-align:right; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <div class="logo">Pike Textiles <small>Configure · Price · Quote</small></div>
+    <nav>
+      <!-- The "active" class underlines the page you are on -->
+      <a href="{% url 'quote' %}" class="{% if request.resolver_match.url_name == 'quote' %}active{% endif %}">New quote</a>
+      <a href="{% url 'quote_list' %}" class="{% if request.resolver_match.url_name == 'quote_list' %}active{% endif %}">Saved quotes</a>
+      <a href="{% url 'config' %}" class="{% if request.resolver_match.url_name == 'config' %}active{% endif %}">Rules &amp; costs</a>
+    </nav>
+  </header>
+  <!-- Each page puts its own content here -->
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

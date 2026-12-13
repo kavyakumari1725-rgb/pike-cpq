@@ -1,0 +1,112 @@
+{% extends "quotes/base.html" %}
+{% block title %}New quote{% endblock %}
+
+{% block head %}
+<style>
+  /* Two columns: form on the left, quote on the right */
+  .layout { display:grid; grid-template-columns: 1.15fr 0.85fr; gap:20px; align-items:start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; }
+  label { display:block; font-size:13px; font-weight:600; margin-bottom:4px; }
+  input, select, textarea { width:100%; padding:8px 10px; font-size:14px; border:1px solid #c9d1ce; border-radius:6px; font-family:inherit; background:#fff; }
+  .full { grid-column: 1 / -1; }
+  .lines-head, .line { display:grid; grid-template-columns: 1.6fr 1fr; gap:12px; }
+  .lines-head { font-size:12px; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+  .line { margin-bottom:8px; }
+  .hint { font-size:12px; color:var(--muted); margin-top:6px; }
+  .errorlist { color:var(--err); font-size:12px; margin:4px 0 0; padding-left:16px; }
+  button { margin-top:6px; width:100%; padding:12px; font-size:15px; font-weight:600; border:0; border-radius:8px; background:var(--brand); color:#fff; cursor:pointer; }
+  /* Rule messages: red for errors, yellow for warnings */
+  .msg { padding:10px 12px; border-radius:6px; font-size:14px; margin-bottom:8px; }
+  .msg.error { background:var(--err-bg); color:var(--err); }
+  .msg.warning { background:var(--warn-bg); color:var(--warn); }
+  .msg.info { background:var(--brand-soft); color:var(--brand); }
+  .total { font-size:30px; font-weight:700; color:var(--brand); margin:4px 0 2px; }
+  .per-book { color:var(--muted); font-size:14px; }
+  tr.sum td { font-weight:700; border-top:2px solid var(--ink); }
+  tr.grand td { font-weight:700; font-size:16px; color:var(--brand); }
+  .empty { color:var(--muted); font-size:14px; line-height:1.6; }
+  .ref { font-size:12px; color:var(--muted); margin-top:10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1>New sample book quote</h1>
+<p class="sub">Configure the customer's sample book. The system checks Pike's rules and prices the job from the current costing data.</p>
+
+<div class="layout">
+
+  <!-- LEFT: the order form -->
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="card">
+      <h2>1. Customer</h2>
+      <div class="grid2">
+        <div>{{ form.customer.label_tag }}{{ form.customer }}{{ form.customer.errors }}</div>
+        <div>{{ form.project.label_tag }}{{ form.project }}{{ form.project.errors }}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Materials and colours</h2>
+      {{ lines.management_form }}
+      {{ lines.non_form_errors }}
+      <div class="lines-head"><span>Material</span><span>Number of colours</span></div>
+      {% for lf in lines %}
+        <div class="line">
+          <div>{{ lf.material }}{{ lf.material.errors }}</div>
+          <div>{{ lf.colours }}{{ lf.colours.errors }}</div>
+        </div>
+      {% endfor %}
+      <p class="hint">Each colour becomes one swatch in every book. Leave unused rows blank.</p>
+    </div>
+
+    <div class="card">
+      <h2>3. Book specification</h2>
+      <div class="grid2">
+        <div>{{ form.swatch_size_cm.label_tag }}{{ form.swatch_size_cm }}{{ form.swatch_size_cm.errors }}</div>
+        <div>{{ form.books.label_tag }}{{ form.books }}{{ form.books.errors }}</div>
+        <div>{{ form.binding.label_tag }}{{ form.binding }}{{ form.binding.errors }}</div>
+        <div>{{ form.cover.label_tag }}{{ form.cover }}{{ form.cover.errors }}</div>
+        <div>{{ form.date_required.label_tag }}{{ form.date_required }}{{ form.date_required.errors }}</div>
+        <div class="full">{{ form.notes.label_tag }}{{ form.notes }}</div>
+      </div>
+    </div>
+
+    <button type="submit">Calculate quote</button>
+  </form>
+
+  <!-- RIGHT: the quote -->
+  <div>
+    <div class="card">
+      <h2>Proposed quote</h2>
+      {% if quote %}
+        {% for m in quote.messages %}<div class="msg {{ m.level }}">{{ m.level|upper }}: {{ m.message }}</div>{% endfor %}
+
+        {% if quote.can_quote %}
+          <div class="total">£{{ quote.total|floatformat:"2g" }}</div>
+          <div class="per-book">£{{ quote.price_per_book|floatformat:"2g" }} per book · complexity {{ quote.complexity_label }}</div>
+          <table style="margin-top:14px">
+            <tr><th>Cost line</th><th class="num">£</th></tr>
+            {% for name, value in quote.breakdown.items %}
+              <tr><td>{{ name }}</td><td class="num">{{ value|floatformat:"2g" }}</td></tr>
+            {% endfor %}
+            <tr class="sum"><td>Base cost</td><td class="num">{{ quote.base_cost|floatformat:"2g" }}</td></tr>
+            <tr><td>Margin</td><td class="num">{{ quote.margin|floatformat:"2g" }}</td></tr>
+            <tr><td>Shipping</td><td class="num">{{ quote.shipping|floatformat:"2g" }}</td></tr>
+            <tr class="grand"><td>Quote total</td><td class="num">{{ quote.total|floatformat:"2g" }}</td></tr>
+          </table>
+          {% if saved %}<p class="ref">Saved as quote Q{{ saved.pk|stringformat:"05d" }}</p>{% endif %}
+        {% else %}
+          <p class="empty">This configuration breaks a business rule, so no price was issued. Fix the item above and recalculate.</p>
+        {% endif %}
+      {% else %}
+        <p class="empty">Fill in the order and click <strong>Calculate quote</strong>.<br>
+          The quote will show material, machine and worker costs, complexity, margin and shipping.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

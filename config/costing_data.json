@@ -1,0 +1,47 @@
+{
+  "_description": "Costing DATA: prices and rates. Estimated values for the prototype.",
+  "currency": "GBP",
+
+  "materials_per_m2": {
+    "Velvet": 18.00,
+    "Linen": 12.00,
+    "Cotton": 9.00,
+    "Chenille": 15.00,
+    "Boucle": 20.00,
+    "Faux leather": 14.00,
+    "Leather": 35.00
+  },
+
+  "fabric_waste_percent": 15,
+
+  "swatch_sizes_cm": [10, 15, 20, 25],
+
+  "binding_per_book": {
+    "Stitched": 1.20,
+    "Ring": 2.00,
+    "Screw post": 2.80
+  },
+
+  "cover_per_book": {
+    "Standard": 1.50,
+    "Printed with customer logo": 3.00
+  },
+
+  "label_per_swatch": 0.05,
+
+  "labour_rate_per_hour": 16.00,
+  "machine_rate_per_hour": 30.00,
+
+  "times_minutes": {
+    "machine_cut_per_swatch": 0.25,
+    "machine_setup_per_colour": 15,
+    "labour_mount_per_swatch": 0.40,
+    "labour_assembly_per_book": 3.0,
+    "labour_setup_per_colour": 30
+  },
+
+  "shipping": {
+    "base": 25.00,
+    "per_book": 0.50
+  }
+}

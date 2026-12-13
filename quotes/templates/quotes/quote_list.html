@@ -1,0 +1,27 @@
+{% extends "quotes/base.html" %}
+{% block title %}Saved quotes{% endblock %}
+{% block content %}
+<h1>Saved quotes</h1>
+<p class="sub">Every issued quote is stored with its configuration and cost breakdown at the time of quoting.</p>
+<div class="card">
+  {% if quotes %}
+  <table>
+    <tr><th>Ref</th><th>Date</th><th>Customer</th><th>Project</th><th class="num">Swatches</th><th class="num">Books</th><th>Required</th><th class="num">Total £</th></tr>
+    {% for q in quotes %}
+    <tr>
+      <td>Q{{ q.pk|stringformat:"05d" }}</td>
+      <td>{{ q.created_at|date:"d M Y H:i" }}</td>
+      <td>{{ q.customer }}</td>
+      <td>{{ q.project }}</td>
+      <td class="num">{{ q.total_swatches }}</td>
+      <td class="num">{{ q.books }}</td>
+      <td>{{ q.date_required|date:"d M Y" }}</td>
+      <td class="num">{{ q.total }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+    <p class="sub">No quotes yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

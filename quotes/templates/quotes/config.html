@@ -1,0 +1,40 @@
+{% extends "quotes/base.html" %}
+{% block title %}Rules and costs{% endblock %}
+{% block content %}
+<h1>Rules and costing data</h1>
+<p class="sub">Read-only view. These values are loaded from <code>config/business_rules.json</code> and
+<code>config/costing_data.json</code>, not from the program code. Changing them changes the app's behaviour.</p>
+
+<div class="card">
+  <h2>Configuration rules</h2>
+  <table>
+    {% for k, v in rules.constraints.items %}<tr><td>{{ k }}</td><td class="num">{{ v }}</td></tr>{% endfor %}
+    <tr><td>margin_percent</td><td class="num">{{ rules.margin_percent }}</td></tr>
+    <tr><td>rush fee</td><td class="num">{{ rules.rush.fee_percent }}% if under {{ rules.rush.days_threshold }} days</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Complexity bands</h2>
+  <table>
+    <tr><th>Up to swatches</th><th>Label</th><th class="num">Multiplier</th></tr>
+    {% for b in rules.complexity_bands %}<tr><td>{{ b.max_swatches }}</td><td>{{ b.label }}</td><td class="num">{{ b.multiplier }}</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Materials (£ per m²)</h2>
+  <table>
+    {% for k, v in costing.materials_per_m2.items %}<tr><td>{{ k }}</td><td class="num">{{ v|floatformat:2 }}</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Rates and times</h2>
+  <table>
+    <tr><td>Worker rate (£/h)</td><td class="num">{{ costing.labour_rate_per_hour|floatformat:2 }}</td></tr>
+    <tr><td>Machine rate (£/h)</td><td class="num">{{ costing.machine_rate_per_hour|floatformat:2 }}</td></tr>
+    {% for k, v in costing.times_minutes.items %}<tr><td>{{ k }} (min)</td><td class="num">{{ v }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
